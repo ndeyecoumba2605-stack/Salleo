@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Salle extends Model
@@ -14,9 +15,16 @@ class Salle extends Model
         'Système audio', 'Écran interactif', 'Prises électriques', 'Wi-Fi',
     ];
 
+    public const TYPES = [
+        'salle' => 'Salle de cours',
+        'amphi' => 'Amphithéâtre',
+        'labo' => 'Laboratoire',
+        'reunion' => 'Salle de réunion',
+    ];
+
     protected $fillable = [
-        'numero', 'batiment', 'capacite',
-        'equipements', 'active', 'validation_requise',
+        'numero', 'batiment', 'type', 'etage', 'capacite', 'equipements',
+        'active', 'validation_requise', 'accessible_pmr', 'departement_id',
     ];
 
     protected function casts(): array
@@ -25,9 +33,19 @@ class Salle extends Model
             'equipements' => 'array',
             'active' => 'boolean',
             'validation_requise' => 'boolean',
+            'accessible_pmr' => 'boolean',
         ];
     }
 
+    public function departement(): BelongsTo
+    {
+        return $this->belongsTo(Departement::class);
+    }
+
+    public function libelleType(): string
+    {
+        return self::TYPES[$this->type] ?? ucfirst($this->type);
+    }
 
 
     public function reservations(): HasMany

@@ -32,7 +32,6 @@ class ReservationController extends Controller
             ->with('status', $message);
     }
 
-    // TEMPORAIRE (à remplacer en phase 9) : évite une page blanche
     public function index(Request $request)
     {
         $reservations = $request->user()->reservations()
@@ -49,8 +48,9 @@ class ReservationController extends Controller
     {
         $reservations = $request->user()->reservations()
             ->with('salle')
+            ->when(request('statut'), fn ($q, $s) => $q->where('statut', $s))
             ->orderByDesc('date')->orderByDesc('heure_debut')
-            ->paginate(15);
+            ->paginate(15)->withQueryString();
     
         return view('responsable.historique', compact('reservations'));
     }
@@ -61,7 +61,7 @@ class ReservationController extends Controller
         Gate::authorize('annuler', $reservation);
     
         try {
-            $service->annuler($reservation);
+            $service->annuler($reservation, $request->user());
         } catch (AnnulationRefuseeException $e) {
             return back()->with('error', $e->getMessage());
         }

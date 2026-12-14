@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\Reservation;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ReservationRequest extends FormRequest
 {
@@ -12,7 +14,7 @@ class ReservationRequest extends FormRequest
      */
     public function authorize(): bool
 {
-        return true; // route déjà protégée par role:responsable
+        return true; // route déjà protégée par role:responsable,chef_departement
 }
 
     public function rules(): array
@@ -23,6 +25,7 @@ class ReservationRequest extends FormRequest
             'heure_debut' => ['required', 'date_format:H:i'],
             'heure_fin' => ['required', 'date_format:H:i', 'after:heure_debut'],
             'effectif' => ['required', 'integer', 'min:1', 'max:500'],
+            'motif' => ['nullable', Rule::in(array_keys(Reservation::MOTIFS))],
         ];
 }
 }

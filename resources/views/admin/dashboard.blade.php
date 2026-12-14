@@ -1,60 +1,29 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800">Tableau de bord</h2>
-    </x-slot>
- 
-    <div class="py-8 max-w-6xl mx-auto sm:px-6 lg:px-8 space-y-6">
-        <div class="grid gap-4 md:grid-cols-3">
-            <div class="bg-white p-5 rounded shadow">
-                <p class="text-sm text-gray-500">Salles actives</p>
-                <p class="text-3xl font-bold">{{ $salles->count() }}</p>
-            </div>
-            <div class="bg-white p-5 rounded shadow">
-                <p class="text-sm text-gray-500">Réservations à venir</p>
-                <p class="text-3xl font-bold">{{ $aVenir }}</p>
-            </div>
-            <a href="{{ route('admin.demandes') }}"
-               class="bg-white p-5 rounded shadow">
-                <p class="text-sm text-gray-500">Demandes en attente</p>
-                <p class="text-3xl font-bold text-teal-700">{{ $enAttente }}</p>
-            </a>
-        </div>
- 
-        <form method="GET" class="flex items-end gap-3">
-            <div>
-                <x-input-label for="date" value="Planning du" />
-                <x-text-input id="date" name="date" type="date"
-                              :value="$date" />
-            </div>
-            <x-primary-button>Afficher</x-primary-button>
-        </form>
- 
-        <table class="w-full bg-white shadow rounded text-sm">
-            <thead class="bg-gray-100 text-left">
-                <tr><th class="p-3">Salle</th><th>Occupation du jour</th></tr>
-            </thead>
-            <tbody>
-            @foreach ($salles as $salle)
-                <tr class="border-t align-top">
-                    <td class="p-3">
-                        {{ $salle->nom_complet }}
-                        <span class="text-gray-500">({{ $salle->capacite }})</span>
-                    </td>
-                    <td class="p-3">
-                        @forelse ($salle->reservations as $r)
-                            <p>
-                                {{ substr($r->heure_debut, 0, 5) }} -
-                                {{ substr($r->heure_fin, 0, 5) }} :
-                                {{ $r->user->nom_classe }}
-                                ({{ $r->libelleStatut() }})
-                            </p>
-                        @empty
-                            <span class="text-green-700">Libre toute la journée</span>
-                        @endforelse
-                    </td>
-                </tr>
-            @endforeach
-            </tbody>
-        </table>
+<x-app-layout title="Tableau de bord" eyebrow="Administration" subtitle="Vue d'ensemble de l'occupation des salles.">
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <x-stat-card label="Salles actives" :value="$salles->count()" icon="building" tone="blue" />
+        <x-stat-card label="Réservations aujourd'hui" :value="$aujourdhui" icon="calendar" tone="cyan" />
+        <x-stat-card label="Réservations à venir" :value="$aVenir" icon="clock" tone="green" />
+        <x-stat-card label="Demandes à valider" :value="$enAttente" icon="inbox" tone="amber" :href="route('admin.demandes')" />
     </div>
+
+    <div class="mt-10 flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <p class="eyebrow">Planning</p>
+            <h2 class="mt-1 text-xl font-extrabold tracking-tight">{{ ucfirst(\Illuminate\Support\Carbon::parse($date)->translatedFormat('l j F Y')) }}</h2>
+        </div>
+
+        <form method="GET" class="flex flex-wrap items-center gap-2">
+            @php($d = \Illuminate\Support\Carbon::parse($date))
+            <a href="{{ route('admin.dashboard', array_filter(['date' => $d->copy()->subDay()->toDateString(), 'batiment' => $batiment])) }}" class="btn-secondary p-2.5" aria-label="Jour précédent"><x-icon name="chevron-left" class="h-4 w-4" /></a>
+            <input type="date" name="date" value="{{ $date }}" class="input w-auto" onchange="this.form.submit()">
+            <a href="{{ route('admin.dashboard', array_filter(['date' => $d->copy()->addDay()->toDateString(), 'batiment' => $batiment])) }}" class="btn-secondary p-2.5" aria-label="Jour suivant"><x-icon name="chevron-right" class="h-4 w-4" /></a>
+            <select name="batiment" class="input w-auto" onchange="this.form.submit()">
+                <option value="">Tous les bâtiments</option>
+                @foreach ($batiments as $b)<option value="{{ $b }}" @selected($batiment === $b)>Bâtiment {{ $b }}</option>@endforeach
+            </select>
+            @if (! $d->isToday())<a href="{{ route('admin.dashboard') }}" class="btn-ghost">Aujourd'hui</a>@endif
+        </form>
+    </div>
+
+    <div class="mt-4"><x-timeline :salles="$salles" :date="$date" /></div>
 </x-app-layout>

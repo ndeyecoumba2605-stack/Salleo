@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Departement;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -20,7 +22,9 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'departements' => Departement::orderBy('nom')->get(),
+        ]);
     }
 
     /**
@@ -36,6 +40,8 @@ class RegisteredUserController extends Controller
                         'unique:'.User::class],
             'nom_classe' => ['required', 'string', 'max:100'],
             'effectif' => ['required', 'integer', 'min:1', 'max:500'],
+            'departement_id' => [Rule::requiredIf(fn () => Departement::exists()),
+                                 'nullable', 'integer', 'exists:departements,id'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
 
         ]);
@@ -45,7 +51,8 @@ class RegisteredUserController extends Controller
                 'email' => $request->email,
                 'nom_classe' => $request->nom_classe,
                 'effectif' => $request->effectif,
-                'role' => 'responsable',   // jamais lu depuis le formulaire !
+                'departement_id' => $request->departement_id,
+                'role' => User::ROLE_RESPONSABLE,   // jamais lu depuis le formulaire !
                 'password' => Hash::make($request->password),
 
         ]);

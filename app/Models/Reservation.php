@@ -19,14 +19,91 @@ class Reservation extends Model
     // Statuts qui bloquent la salle sur le créneau
     public const STATUTS_BLOQUANTS = [self::EN_ATTENTE, self::CONFIRMEE];
 
+    public const MOTIFS = [
+        'cours' => 'Séance de cours',
+        'reunion' => 'Réunion de groupe',
+        'revision' => 'Révisions',
+        'association' => 'Activité associative',
+        'autre' => 'Autre',
+    ];
+
     protected $fillable = [
-        'user_id', 'salle_id', 'date', 'heure_debut',
-        'heure_fin', 'effectif', 'statut',
+        'user_id', 'salle_id', 'date', 'heure_debut', 'heure_fin',
+        'effectif', 'motif', 'statut', 'motif_refus', 'traitee_par', 'traitee_le',
     ];
 
     protected function casts(): array
     {
-        return ['date' => 'date:Y-m-d'];
+        return ['date' => 'date:Y-m-d', 'traitee_le' => 'datetime'];
+    }
+
+    public function traiteePar(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'traitee_par');
+    }
+
+    public function libelleMotif(): string
+    {
+        return self::MOTIFS[$this->motif] ?? ucfirst((string) $this->motif);
+    }
+
+    /**
+     * Réservations que l'utilisateur a le droit de superviser :
+     * - administrateur : toutes ;
+     * - chef de département : celles de ses responsables de classe
+     *   et celles qui portent sur les salles de son département.
+     */
+    public function scopeVisiblesPar(Builder $query, User $user): Builder
+    {
+        if ($user->isAdmin()) {
+            return $query;
+        }
+        if (! $user->isChefDepartement() || ! $user->departement_id) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->duDepartement($user->departement_id);
+    }
+
+    // Réservations de ses classes OU sur ses salles
+    public function scopeDuDepartement(Builder $query, int $departementId): Builder
+    {
+        return $query->where(fn ($q) => $q
+            ->whereHas('user', fn ($u) => $u->where('departement_id', $departementId))
+            ->orWhereHas('salle', fn ($s) => $s->where('departement_id', $departementId)));
+    }
+
+    /**
+     * Demandes en attente qu'un utilisateur peut valider.
+     * Règle : le propriétaire de la salle décide. Le chef de département
+     * valide donc les demandes portant sur les salles de son département ;
+     * l'administration valide tout (salles communes comprises).
+     */
+    public function scopeAValiderPar(Builder $query, User $user): Builder
+    {
+        $query->where('statut', self::EN_ATTENTE);
+
+        if ($user->isAdmin()) {
+            return $query;
+        }
+        if (! $user->isChefDepartement() || ! $user->departement_id) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->whereHas('salle',
+            fn ($s) => $s->where('departement_id', $user->departement_id));
+    }
+
+    public function peutEtreValideePar(User $user): bool
+    {
+        return $this->statut === self::EN_ATTENTE
+            && self::query()->aValiderPar($user)->whereKey($this->id)->exists();
+    }
+
+    public function dureeMinutes(): int
+    {
+        return (int) Carbon::parse($this->heure_debut)
+            ->diffInMinutes(Carbon::parse($this->heure_fin));
     }
 
     public function user(): BelongsTo
