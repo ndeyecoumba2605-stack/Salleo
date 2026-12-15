@@ -18,14 +18,14 @@ class DatabaseSeeder extends Seeder
         $math = Departement::where('code', 'MATH')->first();
 
         // Mot de passe de démonstration pour tous les comptes : « password »
-        User::create([
+        $this->compte([
             'name' => 'Administration SALLEO',
             'email' => 'admin@salleo.test',
             'password' => 'password',
             'role' => User::ROLE_ADMIN,
         ]);
 
-        User::create([
+        $this->compte([
             'name' => 'Pr. Abdoulaye Ndiaye',
             'email' => 'chef.info@salleo.test',
             'password' => 'password',
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
             'departement_id' => $info->id,
         ]);
 
-        User::create([
+        $this->compte([
             'name' => 'Pr. Aïssatou Sow',
             'email' => 'chef.math@salleo.test',
             'password' => 'password',
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
             'departement_id' => $math->id,
         ]);
 
-        $l3 = User::create([
+        $l3 = $this->compte([
             'name' => 'Responsable Test',
             'email' => 'responsable@salleo.test',
             'password' => 'password',
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             'departement_id' => $info->id,
         ]);
 
-        $m1 = User::create([
+        $m1 = $this->compte([
             'name' => 'Moussa Diop',
             'email' => 'moussa@salleo.test',
             'password' => 'password',
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             'departement_id' => $info->id,
         ]);
 
-        $l2 = User::create([
+        $l2 = $this->compte([
             'name' => 'Fatou Ba',
             'email' => 'fatou@salleo.test',
             'password' => 'password',
@@ -72,6 +72,15 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->reservationsDemo($l3, $m1, $l2);
+    }
+
+    // Comptes de démonstration : e-mail vérifié et déjà approuvés
+    private function compte(array $attributs): User
+    {
+        return User::forceCreate($attributs + [
+            'email_verified_at' => now(),
+            'statut_compte' => User::STATUT_APPROUVE,
+        ]);
     }
 
     // Quelques réservations pour que les tableaux de bord ne soient pas vides

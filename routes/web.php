@@ -21,7 +21,17 @@ Route::get('/dashboard', function () {
         User::ROLE_CHEF => redirect()->route('chef.dashboard'),
         default => redirect()->route('responsable.recherche'),
     };
-})->middleware('auth')->name('dashboard');
+})->middleware(['auth', 'verified', 'approved'])->name('dashboard');
+
+// Page affichée tant que le compte n'a pas été approuvé (ou s'il a été refusé)
+Route::middleware(['auth', 'verified'])->get('/compte/en-attente', function () {
+    /** @var \App\Models\User $user */
+    $user = Auth::user();
+
+    return $user->estApprouve()
+        ? redirect()->route('dashboard')
+        : view('auth.en-attente', ['user' => $user]);
+})->name('compte.attente');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])
@@ -33,7 +43,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // ----- Recherche et réservation : responsable de classe ET chef de département -----
-Route::middleware(['auth', 'role:responsable,chef_departement'])
+Route::middleware(['auth', 'verified', 'approved', 'role:responsable,chef_departement'])
     ->prefix('responsable')->name('responsable.')->group(function () {
         Route::get('/recherche', [Responsable\RechercheController::class, 'index'])
             ->name('recherche');
@@ -52,7 +62,7 @@ Route::middleware(['auth', 'role:responsable,chef_departement'])
     });
 
 // ----- Espace chef de département -----
-Route::middleware(['auth', 'role:chef_departement'])
+Route::middleware(['auth', 'verified', 'approved', 'role:chef_departement'])
     ->prefix('chef')->name('chef.')->group(function () {
         Route::get('/', [Chef\DashboardController::class, 'index'])->name('dashboard');
         Route::get('/demandes', [Gestion\DemandeController::class, 'index'])->name('demandes');
@@ -67,12 +77,18 @@ Route::middleware(['auth', 'role:chef_departement'])
         Route::delete('/reservations/{reservation}',
             [Gestion\ReservationController::class, 'annuler'])->name('reservations.annuler');
         Route::get('/classes', [Chef\ClasseController::class, 'index'])->name('classes');
+        Route::get('/inscriptions', [Gestion\InscriptionController::class, 'index'])
+            ->name('inscriptions');
+        Route::post('/inscriptions/{utilisateur}/approuver',
+            [Gestion\InscriptionController::class, 'approuver'])->name('inscriptions.approuver');
+        Route::post('/inscriptions/{utilisateur}/refuser',
+            [Gestion\InscriptionController::class, 'refuser'])->name('inscriptions.refuser');
         Route::get('/statistiques', [Chef\StatistiqueController::class, 'index'])
             ->name('statistiques');
     });
 
 // ----- Espace administration -----
-Route::middleware(['auth', 'role:admin'])
+Route::middleware(['auth', 'verified', 'approved', 'role:admin'])
     ->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])
             ->name('dashboard');
@@ -97,6 +113,14 @@ Route::middleware(['auth', 'role:admin'])
         Route::delete('/reservations/{reservation}',
             [Gestion\ReservationController::class, 'annuler'])
             ->name('reservations.annuler');
+        Route::get('/inscriptions', [Gestion\InscriptionController::class, 'index'])
+            ->name('inscriptions');
+        Route::post('/inscriptions/{utilisateur}/approuver',
+            [Gestion\InscriptionController::class, 'approuver'])
+            ->name('inscriptions.approuver');
+        Route::post('/inscriptions/{utilisateur}/refuser',
+            [Gestion\InscriptionController::class, 'refuser'])
+            ->name('inscriptions.refuser');
         Route::get('/statistiques',
             [Admin\StatistiqueController::class, 'index'])
             ->name('statistiques');

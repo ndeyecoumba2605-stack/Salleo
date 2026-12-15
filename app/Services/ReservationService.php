@@ -41,6 +41,7 @@ class ReservationService
         $chefs = collect();
         if ($reservation->salle->departement_id) {
             $chefs = User::where('role', User::ROLE_CHEF)
+                ->where('statut_compte', User::STATUT_APPROUVE)
                 ->where('departement_id', $reservation->salle->departement_id)
                 ->get();
         }

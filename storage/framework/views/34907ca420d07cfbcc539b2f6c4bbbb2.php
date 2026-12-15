@@ -2,6 +2,8 @@
     $u = Auth::user();
     $aValider = ($u->isAdmin() || $u->isChefDepartement())
         ? \App\Models\Reservation::aValiderPar($u)->count() : 0;
+    $inscriptions = ($u->isAdmin() || $u->isChefDepartement())
+        ? \App\Models\User::inscriptionsAValiderPar($u)->count() : 0;
 
     // [libellé, route, motif d'activation, icône, pastille]
     $groupes = [];
@@ -10,6 +12,7 @@
             'Supervision' => [
                 ['Tableau de bord', 'admin.dashboard', 'admin.dashboard', 'grid', null],
                 ['Demandes', 'admin.demandes', 'admin.demandes*', 'inbox', $aValider],
+                ['Inscriptions', 'admin.inscriptions', 'admin.inscriptions*', 'users', $inscriptions],
                 ['Réservations', 'admin.reservations.index', 'admin.reservations.*', 'list', null],
                 ['Statistiques', 'admin.statistiques', 'admin.statistiques', 'chart', null],
             ],
@@ -24,6 +27,7 @@
             'Mon département' => [
                 ['Tableau de bord', 'chef.dashboard', 'chef.dashboard', 'grid', null],
                 ['Demandes à valider', 'chef.demandes', 'chef.demandes*', 'inbox', $aValider],
+                ['Inscriptions', 'chef.inscriptions', 'chef.inscriptions*', 'users', $inscriptions],
                 ['Réservations', 'chef.reservations.index', 'chef.reservations.*', 'list', null],
                 ['Mes classes', 'chef.classes', 'chef.classes', 'users', null],
                 ['Statistiques', 'chef.statistiques', 'chef.statistiques', 'chart', null],

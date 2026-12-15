@@ -16,6 +16,7 @@ class UtilisateurController extends Controller
     {
         $utilisateurs = User::with('departement')
             ->when($request->query('role'), fn ($q, $r) => $q->where('role', $r))
+            ->when($request->query('statut'), fn ($q, $s) => $q->where('statut_compte', $s))
             ->when($request->query('q'), fn ($q, $t) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$t}%")
                 ->orWhere('email', 'like', "%{$t}%")
@@ -26,6 +27,7 @@ class UtilisateurController extends Controller
         return view('admin.utilisateurs.index', [
             'utilisateurs' => $utilisateurs,
             'roles' => User::ROLES,
+            'statuts' => User::STATUTS,
         ]);
     }
 
@@ -45,7 +47,11 @@ class UtilisateurController extends Controller
             'password' => ['required', Password::defaults()],
         ])['password'];
 
-        User::create($data);
+        // Compte créé par l'administration : e-mail considéré comme vérifié, compte actif d'emblée
+        (new User($data))->forceFill([
+            'email_verified_at' => now(),
+            'statut_compte' => User::STATUT_APPROUVE,
+        ])->save();
 
         return redirect()->route('admin.utilisateurs.index')
             ->with('status', 'Compte créé.');
@@ -114,6 +120,7 @@ class UtilisateurController extends Controller
         // Un seul chef par département : évite deux validateurs en conflit
         if ($data['role'] === User::ROLE_CHEF) {
             $existe = User::where('role', User::ROLE_CHEF)
+                ->where('statut_compte', User::STATUT_APPROUVE)
                 ->where('departement_id', $data['departement_id'])
                 ->when($utilisateur, fn ($q) => $q->whereKeyNot($utilisateur->id))
                 ->exists();

@@ -21,11 +21,13 @@ class Departement extends Model
 
     public function chefs(): HasMany
     {
-        return $this->users()->where('role', User::ROLE_CHEF);
+        return $this->users()->where('role', User::ROLE_CHEF)
+            ->where('statut_compte', User::STATUT_APPROUVE);
     }
 
     public function responsables(): HasMany
     {
-        return $this->users()->where('role', User::ROLE_RESPONSABLE);
+        return $this->users()->where('role', User::ROLE_RESPONSABLE)
+            ->where('statut_compte', User::STATUT_APPROUVE);
     }
 }

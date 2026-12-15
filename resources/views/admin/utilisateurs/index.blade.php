@@ -12,13 +12,17 @@
             <option value="">Tous les rôles</option>
             @foreach ($roles as $k => $l)<option value="{{ $k }}" @selected(request('role') === $k)>{{ $l }}</option>@endforeach
         </select>
+        <select name="statut" class="input w-auto" onchange="this.form.submit()">
+            <option value="">Tous les statuts</option>
+            @foreach ($statuts as $k => $l)<option value="{{ $k }}" @selected(request('statut') === $k)>{{ $l }}</option>@endforeach
+        </select>
         <button class="btn-secondary">Filtrer</button>
     </form>
 
     <div class="card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="tbl">
-                <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Département</th><th>Classe</th><th></th></tr></thead>
+                <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Département</th><th>Classe</th><th>Statut</th><th></th></tr></thead>
                 <tbody>
                 @foreach ($utilisateurs as $u)
                     <tr>
@@ -31,6 +35,10 @@
                         <td><span class="{{ ['admin' => 'badge-slate', 'chef_departement' => 'badge-cyan', 'responsable' => 'badge-blue'][$u->role] ?? 'badge-slate' }}">{{ $u->libelleRole() }}</span></td>
                         <td>{{ $u->departement?->nom ?? '—' }}</td>
                         <td>{{ $u->nom_classe ?? '—' }}@if ($u->effectif)<span class="text-xs text-slate-400"> · {{ $u->effectif }}</span>@endif</td>
+                        <td>
+                            <span class="{{ ['approuve' => 'badge-green', 'en_attente' => 'badge-amber', 'refuse' => 'badge-red'][$u->statut_compte] ?? 'badge-slate' }}">{{ $u->libelleStatut() }}</span>
+                            @unless ($u->hasVerifiedEmail())<span class="badge-slate mt-1">E-mail non vérifié</span>@endunless
+                        </td>
                         <td class="whitespace-nowrap text-right">
                             <a href="{{ route('admin.utilisateurs.edit', $u) }}" class="btn-ghost btn-sm"><x-icon name="pencil" class="h-4 w-4" /> Modifier</a>
                             @unless ($u->is(auth()->user()))
