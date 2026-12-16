@@ -1,239 +1,177 @@
+@php
+    // Icônes propres à cette page (les autres viennent de <x-icon>)
+    $traits = [
+        'Vidéoprojecteur' => 'M3.5 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-17a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM18 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5.5 11.5h3M6 16v2m12-2v2',
+        'Climatisation' => 'M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25l-16.4 9.5M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5',
+        'Prises électriques' => 'M9 3v5m6-5v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0V8ZM12 16.5V21',
+        'Wi-Fi' => 'M8.288 15.038a5.25 5.25 0 0 1 7.424 0M5.106 11.856c3.807-3.808 9.98-3.808 13.788 0M1.924 8.674c5.565-5.565 14.587-5.565 20.152 0M12 18.5h.01',
+    ];
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#142d4e">
+    <meta name="theme-color" content="#0c2145">
     <title>SALLEO · Réserver une salle de cours, sans tourner en rond</title>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+<body class="bg-white font-sans">
+    <header class="mx-auto flex max-w-[1320px] items-center justify-between px-5 py-4 sm:px-10">
+        <a href="{{ url('/') }}"><x-logo /></a>
+        <nav class="flex items-center gap-2 sm:gap-4">
+            @auth
+                <a href="{{ route('dashboard') }}" class="btn-primary">Mon espace <span aria-hidden="true">→</span></a>
+            @else
+                <a href="{{ route('login') }}" class="btn px-3 text-brand-700 hover:bg-brand-50">Connexion</a>
+                <a href="{{ route('register') }}" class="btn-primary hidden sm:inline-flex">Créer un compte</a>
+            @endauth
+        </nav>
+    </header>
 
-    {{-- Header flottant semi-transparent --}}
-    <div class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-navy-900 to-brand-700 text-white">
-        {{-- Motif décoratif subtil en arrière-plan --}}
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.08),transparent_50%)]"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl"></div>
-
-        <header class="relative z-10 border-b border-white/10 bg-navy-900/40 backdrop-blur-md">
-            <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-                <a href="{{ url('/') }}" class="transition hover:opacity-90">
-                    <x-logo light />
-                </a>
-
-                <nav class="flex items-center gap-3">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="btn inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-blue-50">
-                            <span>Mon espace</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                    @else
-                        <a href="{{ route('login') }}" class="btn rounded-xl px-4 py-2 text-sm font-medium text-blue-100 transition hover:bg-white/10 hover:text-white">
-                            Connexion
-                        </a>
-                        <a href="{{ route('register') }}" class="btn hidden rounded-xl bg-white px-4 py-2 text-sm font-semibold text-navy-900 shadow-sm transition hover:bg-blue-50 sm:inline-flex">
-                            Créer un compte
-                        </a>
-                    @endauth
-                </nav>
-            </div>
-        </header>
-
-        {{-- Hero Section --}}
-        <section class="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-5 pb-24 pt-12 sm:px-8 lg:grid-cols-12 lg:pb-28 lg:pt-20">
-            
-            {{-- Colonne de gauche : Accroche & Actions --}}
-            <div class="lg:col-span-6">
-                <div class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-blue-100 backdrop-blur-sm">
-                    <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                    <span>Campus UAM · Gestion des salles en temps réel</span>
-                </div>
-
-                <h1 class="mt-6 text-4xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.25rem]">
-                    Réservez une salle de cours, <span class="text-blue-200">sans tourner en rond.</span>
-                </h1>
-
-                <p class="mt-5 max-w-lg text-base leading-relaxed text-blue-100/90 sm:text-lg">
+    <main class="mx-auto max-w-[1320px] px-5 sm:px-10">
+        {{-- Accroche et aperçu --}}
+        <section class="grid items-center gap-10 pb-12 pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+            <div class="relative z-10">
+                <p class="text-sm font-semibold text-brand-700 sm:text-base">Campus UAM • Gestion des salles en temps réel</p>
+                <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-[2.6rem] lg:text-3xl xl:text-[2.3rem]">Réservez une salle de cours, <span class="sm:block">sans tourner en rond.</span></h1>
+                <p class="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
                     Consultez instantanément les salles libres sur le campus, filtrez selon l'effectif de votre classe et validez votre créneau en quelques clics.
                 </p>
-
-                <div class="mt-8 flex flex-wrap items-center gap-3.5">
+                <div class="mt-7 flex flex-wrap gap-4">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="btn inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-navy-900 shadow-lg shadow-navy-900/30 transition hover:-translate-y-0.5 hover:bg-blue-50">
-                            <span>Accéder à mon espace</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
+                        <a href="{{ route('dashboard') }}" class="btn-primary px-7 py-3">Accéder à mon espace <span aria-hidden="true">→</span></a>
                     @else
-                        <a href="{{ route('register') }}" class="btn inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-navy-900 shadow-lg shadow-navy-900/30 transition hover:-translate-y-0.5 hover:bg-blue-50">
-                            <span>Inscrire ma classe</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
-                        <a href="{{ route('login') }}" class="btn rounded-xl border border-white/25 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/15">
-                            Se connecter
-                        </a>
+                        <a href="{{ route('register') }}" class="btn-primary px-7 py-3">Inscrire ma classe <span aria-hidden="true">→</span></a>
+                        <a href="{{ route('login') }}" class="btn border border-brand-500 bg-white text-brand-700 hover:bg-brand-50 px-7 py-3">Se connecter</a>
                     @endauth
                 </div>
-
-                {{-- Micro-arguments de confiance --}}
-                <div class="mt-10 flex flex-wrap items-center gap-6 border-t border-white/10 pt-6 text-xs font-medium text-blue-200">
-                    <div class="flex items-center gap-2">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">✓</span>
-                        <span>Zéro conflit d'horaire</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400/20 text-emerald-300">✓</span>
-                        <span>Confirmation immédiate</span>
-                    </div>
-                </div>
+                <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+                    @foreach (["Zéro conflit d'horaire", 'Confirmation immédiate'] as $atout)
+                        <li class="inline-flex items-center gap-2"><svg class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.75 6 6 9-13.5"/></svg>{{ $atout }}</li>
+                    @endforeach
+                </ul>
             </div>
 
-            {{-- Colonne de droite : Aperçu interactif (Mockup UI) --}}
-            <div class="lg:col-span-6" aria-hidden="true">
-                <div class="relative mx-auto max-w-lg lg:max-w-none">
-                    {{-- Halo lumineux derrière la carte --}}
-                    <div class="absolute -inset-1 rounded-[2rem] bg-gradient-to-tr from-brand-400/30 to-white/20 blur-xl"></div>
+            {{-- Aperçu illustratif de l'application --}}
+            <div class="relative select-none" aria-hidden="true">
+                <div class="absolute -inset-4 rounded-[2rem] bg-brand-100/60 blur-2xl"></div>
+                <div class="relative flex overflow-hidden rounded-xl border border-slate-200 bg-white shadow-pop">
+                    <div class="hidden w-36 shrink-0 border-r border-slate-100 p-3 xl:block">
+                        <x-logo class="origin-left scale-75" />
+                        <ul class="mt-3 space-y-1 text-[11px] font-medium text-navy-900">
+                            @foreach ([['search', 'Rechercher', true], ['calendar', 'Réservations', false], ['clock', 'Historique', false], ['building', 'Salles', false]] as [$ic, $t, $on])
+                                <li class="flex items-center gap-2 rounded-md px-2 py-2 {{ $on ? 'bg-brand-100 text-brand-700' : '' }}"><x-icon :name="$ic" class="h-3.5 w-3.5" />{{ $t }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
 
-                    <div class="relative overflow-hidden rounded-3xl border border-white/20 bg-white p-6 text-slate-700 shadow-2xl">
-                        {{-- Barre supérieure façon fenêtre d'application --}}
-                        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="h-2.5 w-2.5 rounded-full bg-slate-200"></span>
-                                <span class="h-2.5 w-2.5 rounded-full bg-slate-200"></span>
-                                <span class="h-2.5 w-2.5 rounded-full bg-slate-200"></span>
-                            </div>
-                            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                                Aujourd'hui · 10h00 – 12h00 · 45 étudiants
-                            </span>
-                        </div>
-
-                        <div class="mt-4 flex items-center justify-between">
-                            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Résultats disponibles</p>
-                            <span class="text-xs font-medium text-brand-600">3 salles analysées</span>
-                        </div>
-
-                        {{-- Carte Recommandée --}}
-                        <div class="mt-3 rounded-2xl border-2 border-brand-500/30 bg-brand-50/60 p-4 shadow-sm">
-                            <div class="flex items-center gap-4">
-                                <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-accent-500 text-lg font-extrabold text-white shadow-md">
-                                    A-102
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center justify-between gap-2">
-                                        <p class="truncate font-bold text-navy-900">Bâtiment A · 60 places</p>
-                                        <span class="badge-green shrink-0">Recommandée</span>
-                                    </div>
-                                    <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px] font-medium text-slate-600">
-                                        <span class="rounded-md bg-white px-2 py-0.5 shadow-2xs">Climatisée</span>
-                                        <span class="rounded-md bg-white px-2 py-0.5 shadow-2xs">Vidéoprojecteur</span>
-                                        <span class="rounded-md bg-white px-2 py-0.5 shadow-2xs">Wi-Fi</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Autres salles --}}
-                        <div class="mt-3 space-y-2.5">
-                            @foreach ([
-                                ['A-101', 'Bâtiment A · 30 places', 'Capacité insuffisante', 'Trop petite', 'badge-slate'],
-                                ['B-202', 'Bâtiment B · 80 places', 'Amphithéâtre secondaire', 'Sur validation', 'badge-amber']
-                            ] as [$salle, $capacite, $sousTitre, $badge, $badgeClass])
-                                <div class="flex items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 transition">
-                                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-sm font-bold text-navy-800 shadow-2xs ring-1 ring-slate-200/70">
-                                        {{ $salle }}
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-bold text-slate-800">{{ $capacite }}</p>
-                                        <p class="truncate text-xs text-slate-500">{{ $sousTitre }}</p>
-                                    </div>
-                                    <span class="{{ $badgeClass }} shrink-0">{{ $badge }}</span>
-                                </div>
+                    <div class="min-w-0 flex-1 p-4 sm:pr-48">
+                        <p class="text-sm font-semibold text-navy-900">Vue d'ensemble</p>
+                        <div class="mt-3 flex flex-wrap gap-2 text-[11px] font-medium text-navy-900">
+                            @foreach ([['calendar', '17/12/2026'], ['clock', '10:00 - 12:00'], ['users', '45 personnes']] as [$ic, $t])
+                                <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border border-slate-200 px-2 py-1.5"><x-icon :name="$ic" class="h-3.5 w-3.5 text-brand-600" />{{ $t }}</span>
                             @endforeach
                         </div>
+
+                        @php
+                            $etats = [
+                                'L' => ['Libre', 'bg-green-50 text-green-700'],
+                                'R' => ['Réservée', 'bg-rose-50 text-rose-700'],
+                                'A' => ['En attente', 'bg-amber-100 text-amber-800'],
+                            ];
+                            $lignes = [['A-101', 30, 'RLRL'], ['A-102', 60, 'RLLL'], ['A-201', 24, 'LLAL'], ['B-101', 25, 'LRLL'], ['B-202', 80, 'ALRR'], ['C-301', 40, 'LLLR']];
+                        @endphp
+                        <div class="mt-3 grid grid-cols-[3.6rem_repeat(4,minmax(0,1fr))] gap-1 text-[10px]">
+                            <span class="py-1 font-medium text-slate-500">Salles</span>
+                            @foreach (['8h-10h', '10h-12h', '14h-16h', '16h-18h'] as $h)<span class="py-1 text-center font-medium text-navy-900">{{ $h }}</span>@endforeach
+                            @foreach ($lignes as [$nom, $places, $cases])
+                                <span class="rounded-l-md py-1.5 pl-1.5 leading-tight {{ $nom === 'A-102' ? 'bg-brand-100' : '' }}"><b class="block text-[11px] font-semibold text-navy-900">{{ $nom }}</b><span class="text-slate-500">{{ $places }} pl.</span></span>
+                                @foreach (str_split($cases) as $c => $e)
+                                    <span class="grid place-items-center rounded-md font-medium {{ $etats[$e][1] }} {{ $nom === 'A-102' && $c === 1 ? 'ring-2 ring-inset ring-brand-600' : '' }}"><span class="max-w-full truncate px-0.5">{{ $etats[$e][0] }}</span></span>
+                                @endforeach
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- Fiche de la salle recommandée --}}
+                    <div class="absolute bottom-4 right-4 top-12 hidden w-44 flex-col rounded-xl border border-slate-200 bg-white p-2.5 shadow-pop sm:flex">
+                        {{-- Pour une vraie photo : déposez-la dans public/images/salle.jpg --}}
+                        @if (file_exists(public_path('images/salle.jpg')))
+                            <img src="{{ asset('images/salle.jpg') }}" alt="" class="min-h-0 w-full flex-1 rounded-lg object-cover">
+                        @else
+                            <svg class="min-h-0 w-full flex-1 rounded-lg" viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">
+                                <path fill="#eef3f8" d="M0 0h160v100H0z"/><path fill="#dfe7ef" d="M0 0h160l-30 18H30z"/><path fill="#c9b393" d="M0 100 30 62h100l30 38z"/>
+                                <path fill="#f8fafc" d="M30 18h100v44H30z"/><path fill="#fff" stroke="#b9c7d6" d="M52 25h56v26H52z"/><path fill="#bcd7f6" d="M4 16l18 8v32L4 66zM156 16l-18 8v32l18 10z"/>
+                                <path stroke="#fff" stroke-width="1.5" d="M13 20v41M147 20v41M4 41l18-1M156 41l-18-1"/>
+                                <path fill="#fff6d6" d="M50 5h20l3 5H47zM90 5h20l3 5H87z"/>
+                                @foreach ([[62, 24, 5], [72, 30, 6], [85, 38, 8]] as [$y, $l, $ht])
+                                    @foreach ([-1.15, 0, 1.15] as $k)
+                                        <path fill="#8a6a44" d="M{{ 80 + $k * ($l + 6) - $l / 2 }} {{ $y }}h{{ $l }}v{{ $ht / 2 }}h-{{ $l }}z"/>
+                                        <path fill="#33475f" d="M{{ 80 + $k * ($l + 6) - $l / 3 }} {{ $y + $ht / 2 }}h1.4v{{ $ht }}h-1.4zM{{ 80 + $k * ($l + 6) + $l / 3 }} {{ $y + $ht / 2 }}h1.4v{{ $ht }}h-1.4z"/>
+                                    @endforeach
+                                @endforeach
+                            </svg>
+                        @endif
+                        <p class="mt-2 text-lg font-bold leading-tight text-navy-900">A-102</p>
+                        <p class="text-[11px] text-slate-500">60 places</p>
+                        <span class="badge-green mt-1.5 self-start px-2 py-0.5 text-[10px]"><x-icon name="star" class="h-3 w-3 fill-current" />Recommandée</span>
+                        <ul class="mt-2 space-y-1 text-[11px] text-slate-600">
+                            @foreach (['Vidéoprojecteur', 'Climatisation', 'Prises électriques', 'Wi-Fi'] as $eq)
+                                <li class="flex items-center gap-1.5"><svg class="h-3.5 w-3.5 text-navy-900" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $traits[$eq] }}"/></svg>{{ $eq }}</li>
+                            @endforeach
+                        </ul>
+                        <span class="btn-primary mt-2.5 px-2 py-2 text-[11px]">Réserver cette salle</span>
                     </div>
                 </div>
             </div>
         </section>
-    </div>
 
-    {{-- Section : Comment ça marche --}}
-    <section class="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <div class="mx-auto max-w-2xl text-center">
-            <span class="text-xs font-bold uppercase tracking-widest text-brand-600">Simple & Rapide</span>
-            <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-navy-900 sm:text-3xl">
-                Comment fonctionne SALLEO ?
-            </h2>
-            <p class="mt-3 text-base text-slate-500">
-                Un processus pensé pour les délégués de classe et les enseignants, de la recherche jusqu'à l'entrée en salle.
-            </p>
-        </div>
+        {{-- Comment ça marche --}}
+        <section class="pb-8">
+            <h2 class="text-center text-2xl font-bold tracking-tight">Comment fonctionne SALLEO&nbsp;?</h2>
+            <ol class="mx-auto mt-6 grid max-w-[1240px] gap-5 md:grid-cols-3">
+                @foreach ([
+                    ['01', 'Trouvez', "Filtrez les salles libres selon la date, le créneau, les équipements et l'effectif de votre classe."],
+                    ['02', 'Réservez', 'La disponibilité est revérifiée au moment de la validation : aucun risque de double réservation.'],
+                    ['03', 'Suivez', 'Recevez votre confirmation et vos rappels par e-mail, et retrouvez tout votre historique.'],
+                ] as [$etape, $titre, $texte])
+                    <li class="card flex items-center gap-5 p-5">
+                        <span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-50 text-2xl font-bold text-brand-600">{{ $etape }}</span>
+                        <div>
+                            <h3 class="text-lg font-semibold text-brand-800">{{ $titre }}</h3>
+                            <p class="mt-1 text-sm leading-relaxed text-slate-600">{{ $texte }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
+        </section>
 
-        <div class="mt-14 grid gap-8 md:grid-cols-3">
-            @foreach ([
-                ['01', 'search', 'Trouvez', "Filtrez les salles libres selon la date, le créneau horaire, les équipements et l'effectif exact de votre classe."],
-                ['02', 'shield', 'Réservez', "La disponibilité est verrouillée et revérifiée au moment de la validation : aucun risque de double réservation."],
-                ['03', 'calendar', 'Suivez', "Recevez votre confirmation et vos rappels par e-mail, et retrouvez tout votre historique depuis votre tableau de bord."],
-            ] as [$step, $icon, $title, $desc])
-                <div class="group relative rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand-200 hover:shadow-md">
-                    <div class="flex items-center justify-between">
-                        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-                            <x-icon :name="$icon" class="h-6 w-6" />
-                        </span>
-                        <span class="text-3xl font-extrabold text-slate-100 transition group-hover:text-brand-100">
-                            {{ $step }}
-                        </span>
-                    </div>
-
-                    <h3 class="mt-6 text-lg font-bold text-navy-900">{{ $title }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ $desc }}</p>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
-    {{-- Bandeau CTA final --}}
-    <section class="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-        <div class="relative overflow-hidden rounded-3xl bg-navy-900 px-6 py-12 text-center text-white shadow-xl sm:px-12 sm:py-16">
-            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(59,130,246,0.25),transparent_60%)]"></div>
-            <div class="relative z-10 mx-auto max-w-2xl">
-                <h2 class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                    Prêt à planifier votre prochain cours ?
-                </h2>
-                <p class="mt-3 text-sm text-blue-100/90 sm:text-base">
-                    Rejoignez la plateforme dédiée aux classes de l'Université Amadou Mahtar Mbow.
-                </p>
-                <div class="mt-8 flex flex-wrap justify-center gap-4">
-                    @auth
-                        <a href="{{ route('dashboard') }}" class="btn rounded-xl bg-white px-6 py-3 text-sm font-bold text-navy-900 shadow-sm transition hover:bg-blue-50">
-                            Ouvrir mon tableau de bord
-                        </a>
-                    @else
-                        <a href="{{ route('register') }}" class="btn rounded-xl bg-white px-6 py-3 text-sm font-bold text-navy-900 shadow-sm transition hover:bg-blue-50">
-                            Inscrire ma classe maintenant
-                        </a>
-                        <a href="{{ route('login') }}" class="btn rounded-xl border border-white/25 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
-                            J'ai déjà un compte
-                        </a>
-                    @endauth
-                </div>
+        {{-- Appel à l'action --}}
+        <section class="mb-10 flex flex-col items-center gap-6 rounded-xl border border-brand-100 bg-gradient-to-r from-brand-50 to-[#f4f9ff] px-6 py-6 text-center lg:flex-row lg:px-12 lg:py-5 lg:text-left">
+            <svg class="h-20 w-24 shrink-0" viewBox="0 0 96 80" fill="none" aria-hidden="true">
+                <path fill="#8bbbee" d="M14 72 22 14h60l8 58z"/><path fill="#fff" d="M10 70 18 16h58l6 54z"/><path fill="#4f97e0" d="M18 16h58l1.6 12H16.2z"/>
+                <path stroke="#123860" stroke-width="2.5" stroke-linecap="round" d="M28 10v10M41 10v10M54 10v10M67 10v10"/>
+                <path fill="#bcd7f6" d="M20 34h10v8H19zM35 34h10v8H34.5zM50 34h10v8H50zM65 34h9l1 8H65zM18 47h11v8H17zM34 47h11v8H34zM50 47h10v8H50zM16 60h12v6H15.5zM33 60h12v6H33z"/>
+                <circle cx="72" cy="58" r="10" fill="#fff" stroke="#22a0c8" stroke-width="2.5"/><path stroke="#22a0c8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m67.5 58 3.5 3.5 6-7"/>
+            </svg>
+            <h2 class="flex-1 text-2xl font-bold tracking-tight !text-brand-800">Prêt à planifier votre prochain cours&nbsp;?</h2>
+            <div class="flex flex-wrap justify-center gap-4">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="btn-primary px-6 py-3">Ouvrir mon tableau de bord</a>
+                @else
+                    <a href="{{ route('register') }}" class="btn-primary px-6 py-3">Inscrire ma classe maintenant</a>
+                    <a href="{{ route('login') }}" class="btn border border-brand-500 bg-white text-brand-700 hover:bg-brand-50 px-6 py-3">J'ai déjà un compte</a>
+                @endauth
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    {{-- Footer professionnel --}}
-    <footer class="border-t border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
-            <div class="flex items-center gap-3">
-                <x-logo />
-                <span class="hidden text-slate-300 sm:inline">|</span>
-                <span class="text-xs sm:text-sm">Université Amadou Mahtar Mbow</span>
-            </div>
-            <p class="text-xs text-slate-400">
-                Projet académique 2025–2026 · Tous droits réservés
-            </p>
-        </div>
+    <footer class="mx-auto flex max-w-[1320px] flex-wrap justify-between gap-2 px-5 pb-6 text-xs text-slate-500 sm:px-10">
+        <span>Université Amadou Mahtar Mbow</span>
+        <span>Projet académique 2025–2026</span>
     </footer>
-
 </body>
 </html>
