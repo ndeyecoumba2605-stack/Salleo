@@ -22,6 +22,7 @@
                 @foreach ($batiments as $b)<option value="{{ $b }}" @selected($batiment === $b)>Bâtiment {{ $b }}</option>@endforeach
             </select>
             @if (! $d->isToday())<a href="{{ route('admin.dashboard') }}" class="btn-ghost">Aujourd'hui</a>@endif
+            <a href="{{ route('admin.planning.pdf', array_filter(['date' => $date, 'batiment' => $batiment])) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" /> Exporter en PDF</a>
         </form>
     </div>
 

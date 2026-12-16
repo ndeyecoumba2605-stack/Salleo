@@ -77,6 +77,7 @@ Route::middleware(['auth', 'verified', 'approved', 'role:chef_departement'])
         Route::delete('/reservations/{reservation}',
             [Gestion\ReservationController::class, 'annuler'])->name('reservations.annuler');
         Route::get('/classes', [Chef\ClasseController::class, 'index'])->name('classes');
+        Route::get('/classes/export', [Chef\ClasseController::class, 'export'])->name('classes.export');
         Route::get('/inscriptions', [Gestion\InscriptionController::class, 'index'])
             ->name('inscriptions');
         Route::post('/inscriptions/{utilisateur}/approuver',
@@ -96,6 +97,10 @@ Route::middleware(['auth', 'verified', 'approved', 'role:admin'])
             ->except(['show']);
         Route::resource('departements', Admin\DepartementController::class)
             ->except(['show']);
+        Route::get('/utilisateurs/export', [Admin\UtilisateurController::class, 'export'])
+            ->name('utilisateurs.export');
+        Route::get('/planning/pdf', [Admin\ExportController::class, 'planningPdf'])
+            ->name('planning.pdf');
         Route::resource('utilisateurs', Admin\UtilisateurController::class)
             ->except(['show']);
         Route::get('/demandes', [Gestion\DemandeController::class, 'index'])

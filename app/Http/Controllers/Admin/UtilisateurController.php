@@ -8,27 +8,51 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use App\Services\ExcelExport;
 
 // Gestion des comptes : c'est ici que l'administration crée les chefs de département
 class UtilisateurController extends Controller
 {
-    public function index(Request $request)
+    private function requete(Request $request)
     {
-        $utilisateurs = User::with('departement')
+        return User::with('departement')
             ->when($request->query('role'), fn ($q, $r) => $q->where('role', $r))
             ->when($request->query('statut'), fn ($q, $s) => $q->where('statut_compte', $s))
             ->when($request->query('q'), fn ($q, $t) => $q->where(fn ($w) => $w
                 ->where('name', 'like', "%{$t}%")
                 ->orWhere('email', 'like', "%{$t}%")
                 ->orWhere('nom_classe', 'like', "%{$t}%")))
-            ->orderBy('role')->orderBy('name')
-            ->paginate(15)->withQueryString();
-
+            ->orderBy('role')->orderBy('name');
+    }
+    public function index(Request $request)
+    {
         return view('admin.utilisateurs.index', [
-            'utilisateurs' => $utilisateurs,
+            'utilisateurs' => $this->requete($request)->paginate(15)->withQueryString(),
             'roles' => User::ROLES,
             'statuts' => User::STATUTS,
         ]);
+    }
+
+    public function export(Request $request)
+    {
+        $lignes = $this->requete($request)->get()->map(fn (User $u) => [
+            $u->name,
+            $u->email,
+            $u->libelleRole(),
+            $u->libelleStatut(),
+            $u->departement?->nom ?? '',
+            $u->nom_classe ?? '',
+            $u->effectif,
+            $u->hasVerifiedEmail() ? 'Oui' : 'Non',
+            $u->created_at?->format('d/m/Y H:i') ?? '',
+        ]);
+
+        return ExcelExport::telecharger(
+            'utilisateurs-salleo-'.now()->format('Y-m-d').'.xlsx',
+            'Utilisateurs',
+            ['Nom', 'E-mail', 'Rôle', 'Statut', 'Département', 'Classe', 'Effectif', 'E-mail vérifié', 'Inscrit le'],
+            $lignes
+        );
     }
 
     public function create()

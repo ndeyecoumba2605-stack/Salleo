@@ -1,5 +1,6 @@
 <x-app-layout title="Utilisateurs" eyebrow="Référentiel" subtitle="Comptes de la plateforme. C'est ici que vous créez les chefs de département.">
     <x-slot name="actions">
+        <a href="{{ route('admin.utilisateurs.export', request()->query()) }}" class="btn-secondary"><x-icon name="download" class="h-4 w-4" /> Exporter Excel</a>
         <a href="{{ route('admin.utilisateurs.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Nouveau compte</a>
     </x-slot>
 
