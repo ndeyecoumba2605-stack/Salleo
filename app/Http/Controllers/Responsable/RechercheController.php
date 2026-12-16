@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Responsable;
 
 use App\Http\Controllers\Controller;
+use App\Models\Reservation;
 use App\Models\Salle;
 use App\Services\SuggestionService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RechercheController extends Controller
 {
@@ -22,6 +24,8 @@ class RechercheController extends Controller
                 'heure_fin' => ['required', 'date_format:H:i', 'after:heure_debut'],
                 'effectif' => ['required', 'integer', 'min:1', 'max:500'],
                 'batiment' => ['nullable', 'string', 'max:50'],
+                'motif' => ['nullable', Rule::in(array_keys(Reservation::MOTIFS))],
+                'pmr' => ['nullable', 'boolean'],
                 'equipements' => ['nullable', 'array'],
                 'equipements.*' => ['string'],
             ]);

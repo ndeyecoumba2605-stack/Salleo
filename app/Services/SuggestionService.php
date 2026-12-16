@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 
 class SuggestionService
 {
+    // Filtre « accessible PMR » de la recherche en cours
+    private bool $pmr = false;
+
     /**
      * @param array $criteres date, heure_debut, heure_fin, effectif,
      *                        batiment (facultatif), equipements (facultatif)
@@ -21,6 +24,7 @@ class SuggestionService
         $effectif = (int) $criteres['effectif'];
         $batiment = $criteres['batiment'] ?? null;
         $equipements = $criteres['equipements'] ?? [];
+        $this->pmr = (bool) ($criteres['pmr'] ?? false);
 
         $salles = $this->sallesAdaptees(
             $date, $debut, $fin, $effectif, $batiment, $equipements
@@ -42,6 +46,7 @@ class SuggestionService
         return Salle::active()
             ->libres($date, $debut, $fin)
             ->where('capacite', '>=', $effectif)
+            ->when($this->pmr, fn ($q) => $q->where('accessible_pmr', true))
             ->when($batiment, fn ($q) => $q->where('batiment', $batiment))
             ->orderBy('capacite')
             ->get()
